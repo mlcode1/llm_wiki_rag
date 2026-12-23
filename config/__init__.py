@@ -189,5 +189,5 @@ class Config:
         lines.append(f"  LLM model: {self.llm_config['model']}")
         lines.append(f"  Embedding model: {self.embedding_config['model']}")
         lines.append(f"  RAG top_k: {self.rag_config['top_k']}")
-        lines.append(f"  KB ontology: {self.kb_config['ontology_path']}")
+        lines.append(f"  KB store_dir: {self.kb_config['store_dir']}")
         return "\n".join(lines)

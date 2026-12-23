@@ -43,3 +43,4 @@ kb_store/
 data/wiki/
 data/kb/
 *.log
+.workbuddy

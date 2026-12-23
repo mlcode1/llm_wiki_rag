@@ -1,11 +1,10 @@
 # LLM Wiki + RAG 混合系统
 
-结合本体知识库（Ontology KB）和 RAG（Retrieval-Augmented Generation）的智能问答系统。
+结合 Wiki 文档知识库和 RAG（Retrieval-Augmented Generation）的智能问答系统。
 
 ## 核心特性
 
-- **本体驱动**：基于 `ontology.yaml` 定义实体类型、关系类型和属性约束
-- **混合检索**：向量检索 + BM25 双路召回，RRF 融合排序
+- **混合检索**：向量检索（ChromaDB）+ BM25 双路召回，RRF 融合排序
 - **LLM 增强**：支持 OpenAI 兼容接口（火山引擎、Ollama 等），多 provider 链式降级
 - **配置统一**：参考 flask_chat 的 .env 配置模式，所有参数集中在 `settings.yaml`
 
@@ -18,20 +17,18 @@ llm_wiki_rag/
 │   └── settings.yaml        # 配置文件（LLM、Embedding、RAG、KB 参数）
 ├── core/
 │   ├── __init__.py
-│   ├── hybrid_kb.py         # 混合知识库引擎
-│   ├── rag_engine.py        # RAG 检索引擎（BM25 + 向量 + RRF）
+│   ├── hybrid_kb.py         # 混合知识库引擎（文档分块 + BM25 + ChromaDB 向量检索）
+│   ├── rag_engine.py        # RAG 检索引擎（BM25 + 向量 + RRF 融合）
 │   └── llm_client.py        # LLM 调用客户端
 ├── services/
 │   ├── __init__.py
 │   └── wiki_service.py      # Wiki 服务层（整合 KB + RAG + LLM）
-├── ontology_kb/             # 本体知识库引擎（自包含）
 ├── examples/
 │   └── demo.py              # 示例脚本
 ├── data/
 │   ├── documents/           # Wiki 文档目录
 │   └── structured/          # 结构化数据目录
-├── kb_store/                # 构建产物（图谱 + 向量索引）
-├── ontology.yaml            # 本体定义文件
+├── kb_store/                # 构建产物（BM25 索引 + ChromaDB 向量索引）
 ├── requirements.txt         # Python 依赖
 └── README.md
 ```
@@ -83,7 +80,7 @@ python examples/demo.py relation "支付平台" depends_on
 - **llm**: LLM 模型配置（model、base_url、max_retries 等）
 - **embedding**: Embedding 模型配置（model、dim 等）
 - **rag**: RAG 检索参数（chunk_size、top_k、hybrid_enabled、bm25_weight 等）
-- **kb**: 知识库配置（ontology_path、store_dir、wiki_dir 等）
+- **kb**: 知识库配置（store_dir、wiki_dir 等）
 
 详细配置项请参考 `config/settings.yaml` 文件注释。
 
@@ -100,21 +97,18 @@ service.initialize()
 result = service.ask("CRM系统由谁开发？")
 print(result["answer"])
 
-# 实体查询
-result = service.query_entity("研发部", "Department")
+# 实体查询（退化为关键词搜索）
+result = service.query_entity("研发部")
 
-# 关系查询
+# 关系查询（退化为组合关键词搜索）
 result = service.query_relation("支付平台", "depends_on")
 ```
 
 ## 核心组件
 
-- `ontology_kb.Ontology` - 本体加载与校验
-- `ontology_kb.GraphStore` - 图谱存储
-- `ontology_kb.VectorStore` - 向量索引
-- `ontology_kb.QueryEngine` - 查询引擎
-- RAG 混合检索（BM25 + 向量 + RRF 融合）
-- LLM 调用客户端（支持多 provider 链式降级）
+- `HybridKB` - 混合知识库管理器（文档分块 + BM25 + ChromaDB 向量检索）
+- `RAGEngine` - RAG 检索引擎（BM25 + 向量双路召回 + RRF 融合）
+- `LLMClient` - LLM 调用客户端（支持多 provider 链式降级）
 - 统一的配置管理（.env + settings.yaml）
 - Wiki 服务层（整合 KB + RAG + LLM）
 

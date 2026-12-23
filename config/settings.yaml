@@ -1,6 +1,6 @@
 # LLM Wiki + RAG 混合系统配置
 # ===========================
-# 参考 flask_chat 项目的 .env 配置，适配本体知识库场景
+# 参考 flask_chat 项目的 .env 配置，适配 Wiki 知识库场景
 
 # ---- LLM 配置 ----
 llm:

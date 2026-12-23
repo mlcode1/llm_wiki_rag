@@ -1,0 +1,74 @@
+# LLM Wiki + RAG 混合系统配置
+# ===========================
+# 参考 flask_chat 项目的 .env 配置，适配本体知识库场景
+
+# ---- LLM 配置 ----
+llm:
+  # OpenAI 兼容接口（支持火山引擎、Ollama 等）
+  api_key_env: "OPENAI_API_KEY"
+  base_url_env: "OPENAI_BASE_URL"
+  model: "qwen3.7-max"
+  
+  # 可用模型列表（逗号分隔）
+  available_models: "qwen3.7-max,deepseek-v4-pro,doubao-seed-2.1-pro"
+  
+  # 上下文 token 限制
+  max_context_tokens: 4000
+  
+  # 重试与降级
+  max_retries: 3
+  retry_delay_seconds: 2
+  fallback_model: "gpt-3.5-turbo"
+
+# ---- Embedding 配置 ----
+embedding:
+  api_key_env: "EMBEDDING_API_KEY"
+  base_url_env: "EMBEDDING_BASE_URL"
+  model: "qwen3-embedding:8b"
+  dim: 4096
+
+# ---- RAG 配置 ----
+rag:
+  # 分块参数
+  chunk_size: 500
+  chunk_overlap: 50
+  
+  # 检索参数
+  top_k: 5
+  
+  # 混合检索（向量 + BM25）
+  hybrid_enabled: true
+  bm25_weight: 0.3
+  vector_weight: 0.7
+  
+  # RRF 融合参数
+  rrf_k: 60
+  
+  # BM25 语料上限（超过则退化为纯向量）
+  bm25_max_chunks: 20000
+  
+  # 高级功能（可选）
+  query_rewrite_enabled: false
+  rerank_enabled: false
+
+# ---- 知识库配置 ----
+kb:
+  # 数据存储目录
+  store_dir: "kb_store"
+  
+  # Wiki 文档目录
+  wiki_dir: "data/documents"
+  
+  # 结构化数据目录
+  structured_dir: "data/structured"
+
+# ---- 缓存配置 ----
+cache:
+  enabled: true
+  ttl_hours: 1
+  max_size: 1000
+
+# ---- 日志配置 ----
+logging:
+  level: "INFO"
+  format: "human"

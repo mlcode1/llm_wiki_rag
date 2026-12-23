@@ -1,0 +1,26 @@
+# LLM Wiki + RAG 混合系统依赖
+# ============================
+
+# YAML 配置解析
+pyyaml>=6.0
+
+# 环境变量管理
+python-dotenv>=1.0
+
+# HTTP 客户端（LLM API 调用）
+requests>=2.31
+
+# 文本分块与处理
+tiktoken>=0.5
+
+# 向量相似度计算
+numpy>=1.24
+
+# 向量数据库
+chromadb>=1.0
+
+# BM25 检索（可选，混合检索需要）
+rank-bm25>=0.2
+
+# 中文分词（BM25 中文支持）
+jieba>=0.42
